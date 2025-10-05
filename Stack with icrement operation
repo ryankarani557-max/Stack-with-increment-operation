@@ -1,0 +1,53 @@
+#include <vector>
+#include <algorithm>
+using namespace std;
+
+class CustomStack {
+public:
+    CustomStack(int maxSize) : maxSize(maxSize), topIdx(-1) {
+        data.resize(maxSize);
+        inc.resize(maxSize, 0);
+    }
+    
+    void push(int x) {
+        if (topIdx + 1 < maxSize) {
+            topIdx++;
+            data[topIdx] = x;
+            // inc[topIdx] is already 0 (from initialization or reset)
+        }
+    }
+    
+    int pop() {
+        if (topIdx < 0) {
+            return -1;
+        }
+        // Compute the actual value at top, by applying any pending increment
+        int res = data[topIdx] + inc[topIdx];
+        
+        // Propagate the increment downward: add inc[topIdx] to inc[topIdx-1]
+        if (topIdx > 0) {
+            inc[topIdx - 1] += inc[topIdx];
+        }
+        
+        // Reset the inc for this position
+        inc[topIdx] = 0;
+        topIdx--;
+        return res;
+    }
+    
+    void increment(int k, int val) {
+        if (topIdx < 0) return;
+        // the bottom k elements corresponds to indices [0 .. k-1]
+        // but our stack currently has indices [0 .. topIdx]
+        int idx = min(topIdx, k - 1);
+        if (idx >= 0) {
+            inc[idx] += val;
+        }
+    }
+    
+private:
+    int maxSize;
+    int topIdx;             // current top position, -1 means empty
+    vector<int> data;       // to store the actual values
+    vector<int> inc;        // to store incremental “lazy” values
+};
